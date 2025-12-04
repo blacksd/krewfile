@@ -10,14 +10,11 @@
     flake-utils,
   }:
     {
-      overlay = final: prev: {
+      overlays.default = final: prev: {
         krewfile = self.packages.${prev.stdenv.hostPlatform.system}.default;
       };
 
-      homeManagerModules = {
-        default = self.homeManagerModules.krewfile;
-        krewfile = import ./hm-module.nix self;
-      };
+      homeManagerModule = import ./hm-module.nix self;
     }
     // flake-utils.lib.eachDefaultSystem (system: let
       name = "krewfile";
@@ -42,11 +39,13 @@
       };
 
       apps = {
-        default = flake-utils.lib.mkApp {
+        default = (flake-utils.lib.mkApp {
           drv = packages.default;
+        }) // {
+          meta = packages.default.meta;
         };
       };
 
-      devShell = import ./shell.nix {inherit pkgs;};
+      devShells.default = import ./shell.nix {inherit pkgs;};
     });
 }
